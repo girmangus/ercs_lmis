@@ -1,0 +1,134 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-05-22 00:35:48.871001",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "property",
+  "floor",
+  "room_code",
+  "size",
+  "column_break_xr2iv",
+  "room_type",
+  "status",
+  "room_no",
+  "zone",
+  "region",
+  "section_break_gcmlw",
+  "remakrs",
+  "lease_agreement"
+ ],
+ "fields": [
+  {
+   "fieldname": "property",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Property",
+   "options": "Properties",
+   "reqd": 1
+  },
+  {
+   "fieldname": "floor",
+   "fieldtype": "Select",
+   "label": "Floor"
+  },
+  {
+   "fieldname": "room_code",
+   "fieldtype": "Data",
+   "label": "Room Code",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Available\nLeased\nUnder Maintenance"
+  },
+  {
+   "fieldname": "size",
+   "fieldtype": "Float",
+   "label": "Room Size ( M2)"
+  },
+  {
+   "fieldname": "zone",
+   "fieldtype": "Link",
+   "label": "Zone",
+   "options": "Zones",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "zone.region",
+   "fieldname": "region",
+   "fieldtype": "Link",
+   "label": "Region",
+   "options": "Regions",
+   "read_only": 1
+  },
+  {
+   "fieldname": "room_type",
+   "fieldtype": "Select",
+   "label": "Room Type",
+   "options": "Residential\nOffice\nShop\nStore/Ware House"
+  },
+  {
+   "fieldname": "column_break_xr2iv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_gcmlw",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remakrs",
+   "fieldtype": "Small Text",
+   "label": "Remakrs"
+  },
+  {
+   "fieldname": "lease_agreement",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Lease Agreement",
+   "options": "Lease Agreement"
+  },
+  {
+   "fieldname": "room_no",
+   "fieldtype": "Data",
+   "label": "Room No"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-07-05 10:31:43.914609",
+ "modified_by": "Administrator",
+ "module": "Ethiopian Red Cross Society Land Management Information System",
+ "name": "Rooms",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "room_code",
+ "track_changes": 1,
+ "track_views": 1,
+ "translated_doctype": 1
+}

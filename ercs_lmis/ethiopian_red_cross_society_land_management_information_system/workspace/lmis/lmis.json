@@ -1,0 +1,187 @@
+{
+ "charts": [
+  {
+   "chart_name": "Tenant Type",
+   "label": "Tenants by Type"
+  },
+  {
+   "chart_name": "Room",
+   "label": "Rooms"
+  },
+  {
+   "chart_name": "Properties by Type",
+   "label": "Properties by Type"
+  },
+  {
+   "chart_name": "Income",
+   "label": "Paid VS Unpaid"
+  },
+  {
+   "chart_name": "Region Summary Reports",
+   "label": "Region Summary Reports"
+  }
+ ],
+ "content": "[{\"id\":\"k-684wjOcg\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Properties Leased Management Information System</span>\",\"col\":12}},{\"id\":\"FUXJnYs6bf\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Properties\",\"col\":4}},{\"id\":\"4XR_Eh6mz-\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Rooms\",\"col\":4}},{\"id\":\"pwWB2qDjcM\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Tenants\",\"col\":4}},{\"id\":\"BjfSOmRmYZ\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Properties by Type\",\"col\":6}},{\"id\":\"p3kUL4kL5S\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Tenants by Type\",\"col\":6}},{\"id\":\"ZHP6gDpw3g\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Rooms\",\"col\":6}},{\"id\":\"Bkgtwacbly\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Paid VS Unpaid\",\"col\":6}},{\"id\":\"xFLLX5Sm2n\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Region Summary Reports\",\"col\":12}},{\"id\":\"84qnhvmDA9\",\"type\":\"card\",\"data\":{\"card_name\":\"Links\",\"col\":4}},{\"id\":\"xODH-WAaFB\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}}]",
+ "creation": "2025-05-26 21:38:12.800018",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "chart",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "LMIS",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Links",
+   "link_count": 6,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Properties",
+   "link_count": 0,
+   "link_to": "Properties",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Rooms",
+   "link_count": 0,
+   "link_to": "Rooms",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tenants",
+   "link_count": 0,
+   "link_to": "Tenants",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Lease Agreements",
+   "link_count": 0,
+   "link_to": "Lease Agreement",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Invoices",
+   "link_count": 0,
+   "link_to": "Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Payments",
+   "link_count": 0,
+   "link_to": "Payment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Region Wise Report",
+   "link_count": 0,
+   "link_to": "region-dashboard",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Region Drill Down",
+   "link_count": 0,
+   "link_to": "region-drilldown",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Lease Agreement Detail",
+   "link_count": 0,
+   "link_to": "Lease Agreement Room Detail",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2025-08-01 00:43:17.177826",
+ "modified_by": "Administrator",
+ "module": "Ethiopian Red Cross Society Land Management Information System",
+ "name": "LMIS",
+ "number_cards": [
+  {
+   "label": "Properties",
+   "number_card_name": "Total Properties"
+  },
+  {
+   "label": "Rooms",
+   "number_card_name": "Total Rooms"
+  },
+  {
+   "label": "Tenants",
+   "number_card_name": "Total Tenants"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "Zonal Properties Admin"
+  },
+  {
+   "role": "Zonal Managers"
+  },
+  {
+   "role": "Zonal Cashers"
+  },
+  {
+   "role": "Regional Admin"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 23.0,
+ "shortcuts": [],
+ "title": "LMIS"
+}

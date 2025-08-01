@@ -1,0 +1,123 @@
+// apps/ercs_lmis/ercs_lmis/public/js/user_context_display.js
+
+$(document).ready(function() {
+    let userContextData = null;
+
+    function fetchAndDisplayUserContext() {
+        console.log("fetchAndDisplayUserContext: Function called.");
+
+        if (userContextData) {
+            console.log("fetchAndDisplayUserContext: Using cached data.");
+            displayUserContext(userContextData);
+            return;
+        }
+
+        frappe.call({
+            method: "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.permission_query.get_user_default_zone_region_names",
+            callback: function(r) {
+                console.log("frappe.call callback received:", r);
+                if (r.message) {
+                    userContextData = r.message;
+                    console.log("User Context Data (defaults):", userContextData);
+                    displayUserContext(userContextData);
+                } else {
+                    console.log("frappe.call callback: r.message is null or undefined.");
+                }
+            },
+            error: function(err) {
+                console.error("frappe.call error:", err);
+            }
+        });
+    }
+
+    function displayUserContext(defaults) {
+        console.log("displayUserContext: Function called with defaults:", defaults);
+
+        let user_context_text = '';
+
+        if (defaults.assignment_type === 'HQ') {
+            user_context_text = 'Role: HQ';
+        } else if (defaults.assignment_type === 'Regional' && defaults.region) {
+            user_context_text = `Access: ${defaults.region} Region`;
+        } else if (defaults.assignment_type === 'Zonal' && defaults.zone && defaults.region) {
+            user_context_text = `Access: ${defaults.region} / ${defaults.zone} Zone`;
+        } else {
+            user_context_text = 'Access: Not Assigned (Debug)';
+            console.log("displayUserContext: Assignment type or data not matched.");
+        }
+
+        console.log("Generated user_context_text:", user_context_text);
+
+        // --- MODIFICATION START ---
+        // Attempt to find the specific h3 element that holds the title text.
+        let title_h3_element = document.querySelector('h3.title-text');
+        let injection_container = null; // This will be the parent element where we insert the span
+
+        if (title_h3_element) {
+            // If the h3.title-text element is found, its parent is the div.flex container.
+            // We want to insert our span right after the h3, within this parent.
+            injection_container = title_h3_element.parentNode;
+            console.log("Found h3.title-text. Injection container (parent):", injection_container);
+        } else {
+            // Fallback for other Frappe pages (like list views, dashboards)
+            // where the title might be structured differently (e.g., in a div.level-left or h3).
+            injection_container = document.querySelector('.level-left.title-text') || document.querySelector('.page-head h3');
+            console.log("Did not find h3.title-text. Falling back to:", injection_container);
+        }
+
+        console.log("Final injection_container for display:", injection_container);
+        // --- MODIFICATION END ---
+
+
+        if (user_context_text && injection_container) {
+            console.log("Condition met: user_context_text and injection_container found. Proceeding to inject.");
+
+            let existing_context_span = injection_container.querySelector('.user-context-global-display');
+
+            if (!existing_context_span) {
+                console.log("Creating new context span.");
+                let context_span = document.createElement('span');
+                context_span.className = 'text-muted user-context-global-display';
+                context_span.style.marginLeft = '10px';
+                context_span.style.fontSize = '80%';
+                context_span.style.fontWeight = 'normal';
+                context_span.style.whiteSpace = 'nowrap'; // Prevent the text from wrapping
+
+                let icon = document.createElement('i');
+                icon.className = 'fa fa-user-circle mr-1';
+                context_span.appendChild(icon);
+
+                context_span.appendChild(document.createTextNode(user_context_text));
+
+                // Logic to insert the span:
+                // If we found the specific h3.title-text, insert our span right after it.
+                // Otherwise (if we found a fallback container like .level-left.title-text or .page-head h3),
+                // just append it to that container.
+                if (title_h3_element && injection_container === title_h3_element.parentNode) {
+                    injection_container.insertBefore(context_span, title_h3_element.nextSibling);
+                    console.log("Inserted span after h3.title-text.");
+                } else {
+                    injection_container.appendChild(context_span);
+                    console.log("Appended span to fallback container.");
+                }
+
+            } else {
+                console.log("Updating existing context span.");
+                existing_context_span.lastChild.nodeValue = user_context_text;
+            }
+        } else {
+            console.log("Condition NOT met: user_context_text or injection_container is missing. Text:", user_context_text, "Container:", injection_container);
+        }
+    }
+
+    fetchAndDisplayUserContext();
+
+    frappe.router.on('change', function() {
+        console.log("Route changed. Clearing existing span and re-fetching context.");
+        let existing_global_span = document.querySelector('.user-context-global-display');
+        if (existing_global_span) {
+            existing_global_span.remove();
+        }
+        setTimeout(fetchAndDisplayUserContext, 500); // Keep 500ms for robustness
+    });
+});

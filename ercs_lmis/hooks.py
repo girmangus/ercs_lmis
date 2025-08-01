@@ -12,6 +12,21 @@ app_license = "MIT"
 # app_include_css = "/assets/ercs_lmis/css/ercs_lmis.css"
 # app_include_js = "/assets/ercs_lmis/js/ercs_lmis.js"
 
+
+# Include global JavaScript files in the Frappe Desk
+app_include_js = [
+    "/assets/ercs_lmis/js/user_context_display.js",
+    "/assets/ercs_lmis/js/hide_name_column.js",
+    "public/js/region_workspace.js"
+    # "/assets/ercs_lmis/js/region_dashboard.js",
+    # "public/js/hide_name_column.js",
+    # "/assets/ercs_lmis/js/payment.js",
+    # "/assets/ercs_lmis/js/lease_agreement.js",
+    # "Lease Agreement": "/assets/ercs_lmis/js/lease_agreement.js"
+    # Add other JS files here if you have them, e.g., your_other_script.js
+]
+app_include_css = ["public/css/region_workspace.css"]
+
 # include js, css files in header of web template
 # web_include_css = "/assets/ercs_lmis/css/ercs_lmis.css"
 # web_include_js = "/assets/ercs_lmis/js/ercs_lmis.js"
@@ -25,9 +40,16 @@ app_license = "MIT"
 
 # include js in page
 # page_js = {"page" : "public/js/file.js"}
+page_js = {
+    "region-dashboard": "public/js/region_dashboard.js",
+    # "region-drilldown": "public/js/region_drilldown_dashboard.js"
+}
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+    "Payment": "public/js/payment.js"
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -124,6 +146,39 @@ app_license = "MIT"
 # 	}
 # }
 
+doc_events = {
+    "Lease Agreement": {
+        "before_insert": [
+            "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.doctype.lease_agreement.lease_agreement.generate_lease_agreement_number"
+        ],
+        "after_insert": [
+            "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.doctype.lease_agreement.lease_agreement.generate_billing_schedule"
+        ]
+    },
+
+    "Rooms": {
+        "before_save": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.rooms.generate_room_code",
+        "after_insert": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.rooms.increment_room_count",
+        "on_trash": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.rooms.decrement_room_count"
+    },
+    "Invoice": {
+        "before_insert": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.custom_naming_series.set_invoice_name",        
+    },
+    
+}
+
+
+permission_query_conditions = {
+    "Properties": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.permission_query.properties_permission_query_conditions",
+    "Rooms": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.permission_query.rooms_permission_query_conditions",
+    "Tenants": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.permission_query.tenant_permission_query_conditions",
+    "Lease Agreement": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.permission_query.lease_agreement_permission_query_conditions",
+    "Payment": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.permission_query.payment_entry_permission_query_conditions",
+    "Invoice": "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.permission_query.sales_invoice_permission_query_conditions",
+    # repeat for others
+}
+
+
 # Scheduled Tasks
 # ---------------
 
@@ -144,6 +199,12 @@ app_license = "MIT"
 # 		"ercs_lmis.tasks.monthly"
 # 	],
 # }
+scheduler_events = {
+    "daily": [
+        "ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.utills.update_overdue_bills"
+    ]
+}
+
 
 # Testing
 # -------
@@ -213,3 +274,4 @@ app_license = "MIT"
 # auth_hooks = [
 # 	"ercs_lmis.auth.validate"
 # ]
+

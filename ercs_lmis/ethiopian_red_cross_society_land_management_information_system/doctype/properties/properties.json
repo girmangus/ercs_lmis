@@ -1,0 +1,150 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:",
+ "creation": "2025-05-21 17:55:44.751101",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "region",
+  "zone",
+  "property_name",
+  "property_code",
+  "building_type",
+  "floor",
+  "building_address_column",
+  "kebelle",
+  "specific_area",
+  "total_rooms",
+  "remark",
+  "section_break_pton0",
+  "map",
+  "document_attachments"
+ ],
+ "fields": [
+  {
+   "fetch_from": "zone.region",
+   "fieldname": "region",
+   "fieldtype": "Link",
+   "label": "Region",
+   "options": "Regions",
+   "read_only": 1
+  },
+  {
+   "fieldname": "zone",
+   "fieldtype": "Link",
+   "label": "Zone",
+   "options": "Zones",
+   "read_only": 1
+  },
+  {
+   "fieldname": "building_type",
+   "fieldtype": "Select",
+   "label": "Building Type",
+   "options": "Villa\nCommercial Center\nCommercial Building\nMixed Building\nWarehouse"
+  },
+  {
+   "fieldname": "building_address_column",
+   "fieldtype": "Column Break",
+   "label": "Building Address"
+  },
+  {
+   "fieldname": "kebelle",
+   "fieldtype": "Data",
+   "label": "Location"
+  },
+  {
+   "fieldname": "specific_area",
+   "fieldtype": "Data",
+   "label": "Specific Area"
+  },
+  {
+   "fieldname": "floor",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Floor",
+   "options": "0\n1\n2\n3\n4\n5\n6\n7",
+   "reqd": 1
+  },
+  {
+   "fieldname": "total_rooms",
+   "fieldtype": "Int",
+   "label": "Total Rooms",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_pton0",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "Remark"
+  },
+  {
+   "fieldname": "property_name",
+   "fieldtype": "Data",
+   "label": "Property Name"
+  },
+  {
+   "fieldname": "property_code",
+   "fieldtype": "Data",
+   "label": "Property Code",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "document_attachments",
+   "fieldtype": "Table",
+   "label": "Document Attachments",
+   "options": "Document Attachment"
+  },
+  {
+   "fieldname": "map",
+   "fieldtype": "Geolocation",
+   "label": "Map"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-06-27 14:46:56.613171",
+ "modified_by": "Administrator",
+ "module": "Ethiopian Red Cross Society Land Management Information System",
+ "name": "Properties",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Zonal Properties Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "property_code",
+ "translated_doctype": 1
+}

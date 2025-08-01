@@ -1,0 +1,487 @@
+import frappe
+from frappe.utils import nowdate, getdate, add_months, get_first_day, get_last_day, formatdate
+import traceback
+from dateutil.relativedelta import relativedelta
+from frappe.utils import get_url_to_form
+from frappe.utils.pdf import get_pdf
+from frappe import _
+
+# from frappe.utils.email import sendmail
+# from frappe.core.doctype.communication.email import make
+
+@frappe.whitelist()
+def get_available_rooms_from_property(doctype, txt, searchfield, start, page_len, filters):
+    property = filters.get("property")
+
+    return frappe.db.sql("""
+        SELECT
+            room.name,
+            CONCAT(room.room_number, ' | ', room.room_type, ' | ', room.floor, ' | ', room.room_space, ' sqm')
+        FROM `tabRooms` AS room
+        JOIN `tabProperties` AS property ON room.property = property.name
+        WHERE room.property = %s
+          AND room.status = 'Available'
+        ORDER BY room.room_number ASC
+        LIMIT %s OFFSET %s
+    """, (property, page_len, start))
+
+@frappe.whitelist()
+def generate_billing_schedule(name):
+    from frappe.utils import nowdate, getdate
+    from dateutil.relativedelta import relativedelta
+    import traceback
+
+    logger = frappe.logger("lease_agreement_debug")
+
+    try:
+        logger.debug(f"generate_billing_schedule called for Lease Agreement: {name}")
+
+        doc = frappe.get_doc("Lease Agreement", name)
+
+        if not doc.start_date or not doc.end_date:
+            frappe.throw("Start date and end date are required.")
+
+        doc.set("billing_schedule", [])
+
+        frequency_months = {
+            "Monthly": 1,
+            "Quarterly": 3,
+            "Yearly": 12
+        }.get(doc.payment_frequency, 1)
+
+        logger.debug(f"Payment frequency: {doc.payment_frequency} ({frequency_months} months)")
+        
+        current_date = getdate(doc.start_date)
+        end_date = getdate(doc.end_date)
+
+        while current_date <= end_date:
+            status = "Overdue" if getdate(current_date) < getdate(nowdate()) else "Unpaid"
+            amount = float(doc.total_rent)  # Assuming total_rent is per frequency
+            doc.append("billing_schedule", {
+                "billing_date": current_date,
+                "amount": amount,
+                "status": status,
+                "invoice_date": nowdate()
+            })
+            logger.debug(f"➕ Added billing entry - Date: {current_date}, Amount: {amount}")
+            current_date += relativedelta(months=frequency_months)
+
+        doc.save(ignore_permissions=True)
+        logger.info(f"✅ Billing schedule generated for Lease Agreement: {name} with {len(doc.billing_schedule)} entries")
+
+    except Exception as e:
+        logger.error(f"❌ Exception while generating billing schedule for {name}")
+        logger.error(traceback.format_exc())
+        frappe.throw("An error occurred while generating the billing schedule. Please check the logs.")
+
+# @frappe.whitelist()
+# def create_payment_entries_from_schedule(lease_agreement):
+#     doc = frappe.get_doc("Lease Agreement", lease_agreement)
+    
+#     for row in doc.billing_schedule:
+#         if row.status != "Unpaid":
+#             continue
+
+#         payment_entry = frappe.new_doc("Payment")
+#         # payment_entry.mode_of_payment = "Cash"
+#         # payment_entry.mode_of_payment = doc.mode_of_payment or "Cash"  # Set fallback value if needed
+#         payment_entry.mode_of_payment = payment_entry.mode_of_payment or "Cash"  # Set fallback value if needed
+        
+#         payment_entry.payment_date = nowdate()
+#         payment_entry.lease_agreement = doc.name  # 👈 set the Lease Agreement name here
+#         # payment_entry.party_type = "Customer"
+#         payment_entry.tenant = doc.tenant  # Assumes 'tenant' field in Lease Agreement
+#         # payment_entry.company = frappe.defaults.get_user_default("Company")
+#         payment_entry.amount_paid = row.amount
+#         payment_entry.remarks = f"Auto payment for {doc.name} on {nowdate()}"
+#         # Link the Payment to the existing Invoice from the Billing Schedule
+#         # if row.invoice:
+#         #     tenant_invoice = frappe.get_doc("Invoice", row.invoice)
+#         payment_entry.invoice = row.invoice  # Link Payment to Invoice
+        
+#         payment_entry.references = [{
+#             "reference_doctype": "Lease Agreement",
+#             "reference_name": lease_agreement,
+#             "due_date": row.billing_date,
+#             "total_amount": row.amount,
+#             "outstanding_amount": row.amount
+#         }]
+#         payment_entry.insert(ignore_permissions=True)
+#         payment_entry.submit()
+
+#         # Update Billing Schedule row
+#         row.status = "Paid"
+#         row.payment_entry = payment_entry.name
+
+#     doc.save()
+
+from frappe.utils import nowdate, getdate
+
+@frappe.whitelist()
+def create_payment_entries_from_schedule(lease_agreement):
+    doc = frappe.get_doc("Lease Agreement", lease_agreement)
+    
+    for row in doc.billing_schedule:
+        # Check if the status is "Unpaid" or "Overdue", and if there's an invoice
+        if (row.status not in ["Unpaid", "Overdue"]) or not row.invoice:
+            continue  # Skip if the status is neither "Unpaid" nor "Overdue", or if there's no invoice
+
+        # Check if the invoice is overdue (i.e., the billing date is in the past)
+        if row.status == "Unpaid" and getdate(row.billing_date) < getdate(nowdate()):
+            row.status = "Overdue"  # Mark as overdue if the billing date is past
+
+        payment_entry = frappe.new_doc("Payment")
+        
+        # Set fallback value for mode_of_payment if not set
+        payment_entry.mode_of_payment = payment_entry.mode_of_payment or "Cash"  # Default to Cash if not set
+        
+        payment_entry.payment_date = nowdate()
+        payment_entry.lease_agreement = doc.name  # Set Lease Agreement name
+        payment_entry.tenant = doc.tenant  # Link to the tenant from Lease Agreement
+        payment_entry.amount_paid = row.amount
+        payment_entry.remarks = f"Auto payment for {doc.name} on {nowdate()}"
+        
+        # Link Payment to the existing Invoice from Billing Schedule
+        payment_entry.invoice = row.invoice  # Link Payment to Invoice
+        
+        payment_entry.references = [{
+            "reference_doctype": "Lease Agreement",
+            "reference_name": lease_agreement,
+            "due_date": row.billing_date,
+            "total_amount": row.amount,
+            "outstanding_amount": row.amount
+        }]
+        
+        # Insert and submit the Payment
+        payment_entry.insert(ignore_permissions=True)
+        payment_entry.submit()
+
+        # Update Billing Schedule row to reflect payment status
+        row.status = "Paid"
+        row.payment_entry = payment_entry.name
+
+    # Save the updated Lease Agreement document
+    doc.save()
+
+# @frappe.whitelist()
+# def _generate_invoice_for_agreement(lease_agreement_name):
+#     from ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.utils import send_tenant_invoice_email
+
+
+#     agreement = frappe.get_doc("Lease Agreement", lease_agreement_name)
+
+#     if not agreement.total_rent or not agreement.tenant:
+#         frappe.throw("Total rent or tenant is missing in the lease agreement.")
+
+#     start_date = agreement.get("next_invoice_date") or nowdate()
+#     billing_period = formatdate(start_date, "MMMM YYYY")
+
+#     # Find the matching billing schedule row for the period
+#     billing_row = None
+#     for row in agreement.billing_schedule:
+#         if formatdate(row.billing_date, "MMMM YYYY") == billing_period:
+#             billing_row = row
+#             break
+
+#     amount = billing_row.amount if billing_row else agreement.total_rent
+
+#     invoice = frappe.new_doc("Invoice")
+#     invoice.lease_agreement = agreement.name
+#     invoice.tenant = agreement.tenant
+#     invoice.billing_date = nowdate()
+#     invoice.billing_period = billing_period
+#     invoice.amount = amount
+#     invoice.status = "Unpaid"
+#     invoice.email_sent = 0
+#     invoice.insert()
+#     invoice.submit()
+
+
+#     # ✅ Send the invoice email after submission
+#     send_tenant_invoice_email(invoice.name)
+
+#     # Link the invoice to the billing schedule if applicable
+#     if billing_row:
+#         billing_row.invoice = invoice.name
+#         billing_row.amount = amount
+#         billing_row.status = "Unpaid"
+#         billing_row.invoice_date = nowdate()
+#         billing_row.billing_date = start_date
+
+#     # Update the next invoice date
+#     months_to_add = {
+#         "Monthly": 1,
+#         "Quarterly": 3,
+#         "Yearly": 12
+#     }.get(agreement.payment_frequency, 1)
+
+#     agreement.next_invoice_date = add_months(start_date, months_to_add)
+#     agreement.save(ignore_permissions=True)
+
+#     return invoice.name
+
+
+@frappe.whitelist()
+def _generate_invoice_for_agreement(lease_agreement_name):
+    from ercs_lmis.ethiopian_red_cross_society_land_management_information_system.api.utils import send_tenant_invoice_email
+
+    # Fetch the Lease Agreement document
+    agreement = frappe.get_doc("Lease Agreement", lease_agreement_name)
+
+    if not agreement.total_rent or not agreement.tenant:
+        frappe.throw("Total rent or tenant is missing in the lease agreement.")
+
+    start_date = agreement.get("next_invoice_date") or nowdate()
+    billing_period = formatdate(start_date, "MMMM YYYY")
+
+    # Find the matching billing schedule row for the period
+    billing_row = None
+    for row in agreement.billing_schedule:
+        if formatdate(row.billing_date, "MMMM YYYY") == billing_period:
+            billing_row = row
+            break
+
+    # Determine the amount to invoice
+    amount = billing_row.amount if billing_row else agreement.total_rent
+
+    # Create a new Invoice
+    invoice = frappe.new_doc("Invoice")
+    invoice.lease_agreement = agreement.name
+    invoice.tenant = agreement.tenant
+    invoice.billing_date = nowdate()
+    invoice.billing_period = billing_period
+    invoice.amount = amount
+    invoice.status = "Unpaid"
+    invoice.email_sent = 0
+    invoice.insert()
+    invoice.submit()
+
+    # ✅ Send the invoice email after submission
+    send_tenant_invoice_email(invoice.name)
+
+    # Link the created invoice to the billing schedule if a billing_row was found
+    if billing_row:
+        billing_row.invoice = invoice.name  # Update the invoice field with the new invoice
+        billing_row.amount = amount  # Ensure the amount is set
+        billing_row.status = "Unpaid"  # Update status (if needed)
+        billing_row.invoice_date = nowdate()  # Set the invoice date
+        billing_row.billing_date = start_date  # Set the billing date (can be same as start_date)
+
+    # Update the next invoice date in the Lease Agreement
+    months_to_add = {
+        "Monthly": 1,
+        "Quarterly": 3,
+        "Yearly": 12
+    }.get(agreement.payment_frequency, 1)  # Default to 1 month if not found
+
+    agreement.next_invoice_date = add_months(start_date, months_to_add)
+    agreement.save(ignore_permissions=True)
+
+    # Return the created invoice name
+    return invoice.name
+
+
+def run_daily_billing_job():
+    today = nowdate()
+    agreements = frappe.get_all("Lease Agreement", filters={
+        "next_invoice_date": ["<=", today]
+    })
+
+    for agreement in agreements:
+        doc = frappe.get_doc("Lease Agreement", agreement.name)
+        try:
+            _generate_invoice_for_agreement(doc)
+        except Exception as e:
+            frappe.log_error(frappe.get_traceback(), f"Failed Invoice: {doc.name}")
+
+
+@frappe.whitelist()
+def generate_invoice_for_agreement(name):
+    agreement = frappe.get_doc("Lease Agreement", name)
+    return _generate_invoice_for_agreement(agreement)
+ 
+
+
+# def update_overdue_billing_status():
+#     today = getdate(nowdate())
+#     agreements = frappe.get_all("Lease Agreement", filters={}, fields=["name"])
+#     for agreement in agreements:
+#         doc = frappe.get_doc("Lease Agreement", agreement.name)
+#         changed = False
+#         for row in doc.billing_schedule:
+#             if row.status == "Unpaid" and row.billing_date and getdate(row.billing_date) < today:
+#                 row.status = "Overdue"
+#                 changed = True
+#         if changed:
+#             doc.save(ignore_permissions=True)
+#             frappe.logger().info(f"Updated overdue billing rows in Lease Agreement: {doc.name}")
+
+# from frappe.utils import getdate, nowdate
+
+def update_overdue_billing_status():
+    today = getdate(nowdate())  # Ensure today is a date object
+    frappe.logger().info("⏳ Starting overdue billing status update...")
+
+    agreements = frappe.get_all("Lease Agreement", fields=["name"])
+    for agreement in agreements:
+        try:
+            doc = frappe.get_doc("Lease Agreement", agreement.name)
+            changed = False
+            for row in doc.billing_schedule:
+                billing_date = getdate(row.billing_date) if row.billing_date else None
+                # Ensure billing_date is converted to date
+                if row.status == "Unpaid" and billing_date and billing_date < today:
+                    row.status = "Overdue"
+                    changed = True
+            if changed:
+                doc.save(ignore_permissions=True)
+                frappe.logger().info(f"✅ Updated overdue billing rows in Lease Agreement: {doc.name}")
+        except Exception as e:
+            frappe.logger().error(f"❌ Failed to update Lease Agreement: {agreement.name}")
+            frappe.logger().error(frappe.get_traceback())
+
+    frappe.logger().info("✅ Completed overdue billing status update.")
+
+
+@frappe.whitelist()
+def send_tenant_invoice_email(invoice_name):
+    invoice = frappe.get_doc("Invoice", invoice_name)
+
+    # Get tenant email from linked Tenant record
+    tenant = frappe.get_doc("Tenants", invoice.tenant)
+    if not tenant.email:
+        frappe.throw(_("No email address found for Tenant: {0}").format(tenant.name))
+
+    # Prepare email content
+    subject = f"Invoice for {invoice.billing_period}"
+    message = f"""
+        Dear {tenant.tenant_name},<br><br>
+        Please find your invoice for the period <strong>{invoice.billing_period}</strong>.<br><br>
+        <a href="{get_url_to_form('Invoice', invoice.name)}" target="_blank">View Your Invoice</a><br><br>
+        Thank you,<br>
+        ERCS LMIS Team
+    """
+    # Get PDF from print format
+    html = frappe.get_print("invoice.doctype", invoice.name, print_format="Invoice Template")
+    pdf_content = get_pdf(html)
+
+    attachment = {
+        "fname": f"Invoice_{invoice.name}.pdf",
+        "fcontent": pdf_content
+    }
+
+
+
+    # Send the email
+    try:
+        frappe.sendmail(
+            recipients=[tenant.email],
+            subject=subject,
+            message=message,
+            reference_doctype="Invoice",
+            reference_name=invoice.name,
+            attachments=[attachment]
+        )
+
+        # ✅ Update email_sent field safely after submission using frappe.db.set_value
+        frappe.db.set_value("Invoice", invoice.name, "email_sent", 1)
+        frappe.msgprint(_("Email successfully sent to {0}").format(tenant.email))
+
+    except Exception as e:
+        frappe.log_error(frappe.get_traceback(), _("Email Failed for Invoice {0}").format(invoice.name))
+        frappe.throw(_("Failed to send email: {0}").format(str(e)))
+
+
+@frappe.whitelist()
+def send_payment_receipt_email(payment_entry_name):
+    # Ensure input is a string
+    payment_entry_name = str(payment_entry_name)
+
+    # Fetch Payment
+    payment_entry = frappe.get_doc("Payment", payment_entry_name)
+
+    if not payment_entry.invoice:
+        frappe.throw("This Payment is not linked to a Invoice.")
+    invoice = frappe.get_doc("Invoice", payment_entry.invoice)
+
+    # references = payment_entry.get("references")
+    # if not references or not references[0].reference_name:
+    #     frappe.throw("No Invoice linked to this Payment.")
+
+    # # Get the Invoice
+    # invoice = frappe.get_doc("Invoice", references[0].reference_name)
+    tenant = frappe.get_doc("Tenant", invoice.tenant)
+
+    if not tenant.email:
+        frappe.throw(_("No email address found for Tenant: {0}").format(tenant.name))
+
+    # Prepare email
+    subject = f"Payment Receipt for Invoice {invoice.billing_period}"
+    message = f"""
+        Dear {tenant.tenant_name},<br><br>
+        We have received your payment for the invoice of the period <strong>{invoice.billing_period}</strong>.<br><br>
+        <strong>Payment Details:</strong><br>
+        <ul>
+            <li><strong>Invoice Number:</strong> {invoice.name}</li>
+            <li><strong>Payment Amount:</strong> {payment_entry.amount_paid}</li>
+            <li><strong>Payment Date:</strong> {payment_entry.payment_date}</li>
+            <li><strong>Payment Method:</strong> {payment_entry.mode_of_payment}</li>
+        </ul><br>
+        <a href="{get_url_to_form('Payment', payment_entry.name)}" target="_blank">View Payment</a><br><br>
+        Thank you,<br>
+        ERCS LMIS Team
+    """
+
+    # Generate PDF receipt
+    html = frappe.get_print(payment_entry.doctype, payment_entry.name, print_format="Payment Voucher")
+    pdf_content = get_pdf(html)
+    attachment = {
+        "fname": f"Payment_Receipt_{payment_entry.name}.pdf",
+        "fcontent": pdf_content
+    }
+
+    # Send email
+    try:
+        frappe.sendmail(
+            recipients=[tenant.email],
+            subject=subject,
+            message=message,
+            reference_doctype="Payment",
+            reference_name=payment_entry.name,
+            attachments=[attachment]
+        )
+
+        # Update flag
+        # frappe.db.set_value("Payment", payment_entry.name, "email_sent", 1)
+        frappe.msgprint(_("Payment receipt successfully sent to {0}").format(tenant.email))
+
+    except Exception as e:
+        frappe.log_error(frappe.get_traceback(), _("Email Failed for Payment {0}").format(payment_entry.name))
+        frappe.throw(_("Failed to send payment receipt email: {0}").format(str(e)))
+
+@frappe.whitelist()
+def update_invoice_status_on_payment_submission(doc, method):
+    # Loop through all references in the Payment
+    for reference in doc.references:
+        if reference.get("reference_doctype") == "Invoice":
+            tenant_invoice_name = reference.get("reference_name")
+            
+            # Get the Invoice document
+            tenant_invoice = frappe.get_doc("Invoice", tenant_invoice_name)
+            
+            # Update the status to "Paid" and reset email_sent
+            tenant_invoice.status = "Paid"
+            tenant_invoice.email_sent = 0  # Reset email_sent field
+            tenant_invoice.save(ignore_permissions=True)
+            
+            frappe.msgprint(f"Invoice {tenant_invoice_name} status updated to 'Paid'.")        
+
+
+@frappe.whitelist()
+def get_user_zone_info():
+    user = frappe.session.user
+    record = frappe.get_value("Zone User Mapping", {"user": user}, ["zone", "region"], as_dict=True)
+
+    if record:
+        return {"zone": record.zone, "region": record.region}
+    return {}

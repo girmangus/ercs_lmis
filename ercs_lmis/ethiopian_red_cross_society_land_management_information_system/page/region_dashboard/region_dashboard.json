@@ -1,0 +1,23 @@
+{
+ "content": null,
+ "creation": "2025-07-14 15:13:13.080146",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2025-07-14 15:13:13.080146",
+ "modified_by": "Administrator",
+ "module": "Ethiopian Red Cross Society Land Management Information System",
+ "name": "region-dashboard",
+ "owner": "Administrator",
+ "page_name": "region-dashboard",
+ "roles": [
+  {
+   "role": "HQ"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Region dashboard"
+}

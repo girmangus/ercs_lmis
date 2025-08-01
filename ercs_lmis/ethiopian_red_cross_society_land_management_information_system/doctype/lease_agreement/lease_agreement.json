@@ -1,0 +1,215 @@
+{
+ "actions": [],
+ "autoname": "autoincrement",
+ "creation": "2025-05-22 01:17:52.751105",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "tenant",
+  "lease_start_date",
+  "lease_end_date",
+  "payment_frequency",
+  "payment_amount",
+  "lease_agreement_no",
+  "column_break_rxwzs",
+  "status",
+  "security_deposit",
+  "security_deposit_attachemnt",
+  "vat",
+  "withholding",
+  "zone",
+  "region",
+  "section_break_olxsz",
+  "leased_rooms",
+  "billing_schedule",
+  "section_break_hlffs",
+  "personal_id",
+  "business_license",
+  "tin_certificate",
+  "column_break_oliol",
+  "vat_certificate",
+  "lease_agreement_doc"
+ ],
+ "fields": [
+  {
+   "fieldname": "tenant",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Tenant",
+   "options": "Tenants",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lease_start_date",
+   "fieldtype": "Date",
+   "label": "Lease Start Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lease_end_date",
+   "fieldtype": "Date",
+   "label": "Lease End Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_rxwzs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nExpired"
+  },
+  {
+   "fieldname": "security_deposit",
+   "fieldtype": "Currency",
+   "label": "Security Deposit"
+  },
+  {
+   "fieldname": "security_deposit_attachemnt",
+   "fieldtype": "Attach",
+   "label": "Security Deposit Attachemnt"
+  },
+  {
+   "fieldname": "section_break_olxsz",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "leased_rooms",
+   "fieldtype": "Table",
+   "label": "Leased Rooms",
+   "options": "Leased Rooms",
+   "reqd": 1
+  },
+  {
+   "fieldname": "billing_schedule",
+   "fieldtype": "Table",
+   "label": "Billing Schedule",
+   "options": "Billing Schedule"
+  },
+  {
+   "fieldname": "payment_frequency",
+   "fieldtype": "Select",
+   "label": "Payment Frequency",
+   "options": "Monthly\nby 3 Months\nSemi Annual\nAnnual\nLump Sum\nother"
+  },
+  {
+   "fieldname": "payment_amount",
+   "fieldtype": "Currency",
+   "label": "Payment Amount",
+   "non_negative": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "zone",
+   "fieldtype": "Link",
+   "label": "Zone",
+   "options": "Zones",
+   "read_only": 1
+  },
+  {
+   "fieldname": "region",
+   "fieldtype": "Link",
+   "label": "Region",
+   "options": "Regions",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lease_agreement_no",
+   "fieldtype": "Data",
+   "label": "Lease Agreement No",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vat",
+   "fieldtype": "Select",
+   "label": "TAX",
+   "options": "15% VAT\nVAT Exempted",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "withholding",
+   "fieldtype": "Check",
+   "label": "With Holding (2%)"
+  },
+  {
+   "fieldname": "section_break_hlffs",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "personal_id",
+   "fieldtype": "Attach",
+   "label": "Personal ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "business_license",
+   "fieldtype": "Attach",
+   "label": "Business License",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tin_certificate",
+   "fieldtype": "Attach",
+   "label": "TIN Certificate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_oliol",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vat_certificate",
+   "fieldtype": "Attach",
+   "label": "VAT Certificate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lease_agreement_doc",
+   "fieldtype": "Attach",
+   "label": "Lease Agreement",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-07-09 00:10:56.653765",
+ "modified_by": "Administrator",
+ "module": "Ethiopian Red Cross Society Land Management Information System",
+ "name": "Lease Agreement",
+ "naming_rule": "Autoincrement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Zonal Properties Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

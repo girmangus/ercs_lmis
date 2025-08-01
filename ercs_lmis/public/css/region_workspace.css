@@ -1,0 +1,16 @@
+.custom-card-box {
+    background: white;
+    border-left: 4px solid #5e64ff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    padding: 15px;
+    margin: 10px;
+    border-radius: 8px;
+}
+.custom-card-box h5 {
+    margin: 0;
+    font-size: 16px;
+}
+.custom-card-box p {
+    margin: 4px 0 0 0;
+    font-size: 14px;
+}
